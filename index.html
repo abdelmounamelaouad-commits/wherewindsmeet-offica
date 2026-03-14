@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Where Winds Meet — Free to Play</title>
+  <meta name="description" content="Experience the AAA Next-Gen Wuxia Open-World. Play Where Winds Meet for free now." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #f0d080;
+      --gold-dim: #8a6f30;
+      --white: #ffffff;
+      --black: #000000;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: 'Inter', sans-serif;
+      color: var(--white);
+    }
+
+    /* ─── VIDEO WRAPPER ─── */
+    #video-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: #000;
+      overflow: hidden;
+    }
+
+    #bg-video {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      min-width: 100%;
+      min-height: 100%;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      transform: translate(-50%, -50%) translateZ(0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      will-change: transform;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    #bg-video.ready {
+      opacity: 1;
+    }
+
+    /* ─── GRADIENTS ─── */
+    .grad-top {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 38%;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.82) 0%, transparent 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .grad-bottom {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 50%;
+      background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.5) 50%, transparent 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ─── MAIN LAYOUT ─── */
+    #layout {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: stretch;
+      padding: clamp(20px, 4vw, 48px) clamp(20px, 4vw, 56px);
+    }
+
+    /* ─── TOP: TITLE ─── */
+    .top-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: fadeDown 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .top-rule {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0.6;
+    }
+
+    .top-rule span {
+      display: block;
+      height: 1px;
+      width: clamp(30px, 6vw, 70px);
+      background: var(--gold);
+    }
+
+    .top-rule em {
+      font-style: normal;
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(9px, 1.1vw, 12px);
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    h1.title {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: clamp(2.6rem, 7.5vw, 7.5rem);
+      line-height: 1.0;
+      text-align: center;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: linear-gradient(
+        90deg,
+        var(--gold-dim) 0%,
+        var(--gold) 25%,
+        var(--gold-light) 50%,
+        var(--gold) 75%,
+        var(--gold-dim) 100%
+      );
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 5s linear infinite;
+      filter: drop-shadow(0 2px 24px rgba(201, 168, 76, 0.35));
+    }
+
+    /* ─── BOTTOM ROW ─── */
+    .bottom-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      animation: fadeUp 1.2s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* ─── CTA BUTTON (Bottom Left) ─── */
+    .cta-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: clamp(9px, 1vw, 11px);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: #aaffaa;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #44ff44;
+      animation: livePulse 1.5s ease-in-out infinite;
+    }
+
+    .cta-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: clamp(14px, 2vw, 18px) clamp(28px, 4vw, 44px);
+      background: linear-gradient(135deg, #b8892a 0%, #e0b84a 40%, #c9a84c 60%, #8a6128 100%);
+      color: #1a0f00;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: clamp(0.75rem, 1.6vw, 1.05rem);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(201,168,76,0.5),
+        0 8px 32px rgba(201,168,76,0.3),
+        0 2px 8px rgba(0,0,0,0.5);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cta-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.25) 50%, transparent 70%);
+      background-size: 200% 100%;
+      animation: btnShine 3.5s ease-in-out infinite;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow:
+        0 0 0 1px rgba(240, 208, 128, 0.8),
+        0 12px 48px rgba(201,168,76,0.5),
+        0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    .cta-btn:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    /* Pulse rings */
+    .pulse-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 4px;
+      border: 2px solid var(--gold);
+      animation: ringPulse 2.5s ease-out infinite;
+      pointer-events: none;
+    }
+
+    .pulse-ring:nth-child(2) {
+      animation-delay: 1.25s;
+    }
+
+    .cta-icon {
+      font-size: 1.1em;
+      flex-shrink: 0;
+    }
+
+    .cta-text {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── RIGHT BLOCK (Bottom Right) ─── */
+    .right-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      text-align: right;
+      max-width: clamp(220px, 38vw, 420px);
+    }
+
+    .sub-headline {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(0.75rem, 1.5vw, 1.05rem);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 1.3;
+      color: #fff;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.8);
+    }
+
+    .sub-headline .gold {
+      color: var(--gold-light);
+      -webkit-text-fill-color: var(--gold-light);
+    }
+
+    .sub-desc {
+      font-size: clamp(0.65rem, 1vw, 0.8rem);
+      font-weight: 300;
+      line-height: 1.6;
+      color: rgba(255,255,255,0.7);
+      max-width: 340px;
+    }
+
+    .trust-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 30px;
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(6px);
+      font-size: clamp(9px, 0.9vw, 11px);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.85);
+      white-space: nowrap;
+    }
+
+    .pill .pill-icon {
+      font-size: 0.9em;
+    }
+
+    /* ─── UNMUTE HINT ─── */
+    #unmute-hint {
+      position: fixed;
+      bottom: clamp(80px, 10vw, 100px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 30px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    #unmute-hint.visible {
+      opacity: 1;
+    }
+
+    #unmute-hint.hidden {
+      opacity: 0;
+    }
+
+    .hint-blink {
+      animation: blink 1.2s step-end infinite;
+    }
+
+    /* ─── VIDEO STATUS OVERLAY (debug hidden) ─── */
+    #status-msg {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      font-size: 12px;
+      color: rgba(255,255,255,0.15);
+      letter-spacing: 0.1em;
+      pointer-events: none;
+      transition: opacity 1s ease;
+    }
+
+    /* ─── KEYFRAMES ─── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 0% center; }
+      100% { background-position: 250% center; }
+    }
+
+    @keyframes btnShine {
+      0%   { background-position: -100% 0; }
+      40%  { background-position: 200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    @keyframes ringPulse {
+      0%   { transform: scale(1);    opacity: 0.8; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.7); }
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    /* ─── MOBILE ─── */
+    @media (max-width: 680px) {
+      .bottom-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+      }
+
+      .right-block {
+        align-items: flex-start;
+        text-align: left;
+        max-width: 100%;
+      }
+
+      .trust-pills {
+        justify-content: flex-start;
+      }
+
+      h1.title {
+        font-size: clamp(2.1rem, 11vw, 3.2rem);
+      }
+    }
+
+    @media (max-width: 400px) {
+      #layout {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!--  BACKGROUND VIDEO                       -->
+  <!-- ═══════════════════════════════════════ -->
+  <div id="video-wrap">
+    <video
+      id="bg-video"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      disablePictureInPicture
+      disableRemotePlayback
+    >
+      <source
+        src="https://res.cloudinary.com/dtgdbdcp0/video/upload/q_auto,f_auto/v1773445977/20251219_1_fi2tbb.mp4"
+        type="video/mp4"
+      />
+      <source
+        src="https://res.cloudinary.com/dtgdbdcp0/video/upload/v1773445977/20251219_1_fi2tbb.mp4"
+        type="video/mp4"
+      />
+    </video>
+  </div>
+
+  <!-- Status placeholder (invisible, for JS reference) -->
+  <div id="status-msg"></div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!--  GRADIENT OVERLAYS                      -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="grad-top"></div>
+  <div class="grad-bottom"></div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!--  MAIN LAYOUT                            -->
+  <!-- ═══════════════════════════════════════ -->
+  <div id="layout">
+
+    <!-- TOP CENTER: Title -->
+    <div class="top-block">
+      <div class="top-rule">
+        <span></span>
+        <em>An Epic Wuxia Adventure Awaits</em>
+        <span></span>
+      </div>
+      <h1 class="title">Where Winds Meet</h1>
+    </div>
+
+    <!-- BOTTOM ROW -->
+    <div class="bottom-row">
+
+      <!-- BOTTOM LEFT: CTA -->
+      <div class="cta-wrap">
+        <div class="live-badge">
+          <div class="live-dot"></div>
+          Free to Play — Live Now
+        </div>
+        <a
+          class="cta-btn"
+          href="https://to.wendiro.com/u?k=9db47141846349488810b469b5a18a32&via=25826"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="pulse-ring"></div>
+          <div class="pulse-ring"></div>
+          <span class="cta-icon">⚔</span>
+          <span class="cta-text">Play for Free Now</span>
+        </a>
+      </div>
+
+      <!-- BOTTOM RIGHT: Sub-text & Trust Badges -->
+      <div class="right-block">
+        <div class="sub-headline">
+          Experience the <span class="gold">AAA Next-Gen</span><br />
+          Wuxia Open-World
+        </div>
+        <div class="sub-desc">
+          A breathtaking open world forged in ancient China — master martial arts,
+          shape your destiny, and uncover a living, breathing world of legend.
+        </div>
+        <div class="trust-pills">
+          <div class="pill"><span class="pill-icon">🖥</span> Windows PC</div>
+          <div class="pill"><span class="pill-icon">⚡</span> Unreal Engine 5</div>
+          <div class="pill"><span class="pill-icon">🏆</span> AAA Open-World</div>
+          <div class="pill"><span class="pill-icon">🚫</span> No Pay-to-Win</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!--  UNMUTE HINT                            -->
+  <!-- ═══════════════════════════════════════ -->
+  <div id="unmute-hint">
+    <span class="hint-blink">🔇</span>
+    <span>Click anywhere to unmute</span>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════ -->
+  <!--  JAVASCRIPT                             -->
+  <!-- ═══════════════════════════════════════ -->
+  <script>
+    (function () {
+      'use strict';
+
+      const video  = document.getElementById('bg-video');
+      const hint   = document.getElementById('unmute-hint');
+      const status = document.getElementById('status-msg');
+
+      /* ── 1. GPU Rendering: force composite layer ── */
+      video.style.transform        = 'translate(-50%, -50%) translateZ(0)';
+      video.style.webkitTransform  = 'translate(-50%, -50%) translateZ(0)';
+      video.style.backfaceVisibility          = 'hidden';
+      video.style.webkitBackfaceVisibility    = 'hidden';
+      video.style.willChange       = 'transform, opacity';
+
+      /* ── 2. Reveal video once it can play ── */
+      let revealed = false;
+      function revealVideo() {
+        if (revealed) return;
+        revealed = true;
+        video.classList.add('ready');
+        status.style.opacity = '0';
+      }
+
+      video.addEventListener('canplay',  revealVideo, { once: true });
+      video.addEventListener('playing',  revealVideo, { once: true });
+      video.addEventListener('loadeddata', revealVideo, { once: true });
+
+      /* ── 3. Error fallback: keep pure black, hide broken video ── */
+      video.addEventListener('error', function () {
+        video.style.display = 'none';
+        document.getElementById('video-wrap').style.background = '#000';
+        status.textContent = '';
+      });
+
+      /* ── 4. Force-load trick: if video stalls, reload + play ── */
+      let playAttempts = 0;
+      function forcePlay() {
+        if (revealed || playAttempts > 3) return;
+        playAttempts++;
+        video.load();
+        const p = video.play();
+        if (p !== undefined) {
+          p.catch(function () {
+            /* Autoplay blocked — still muted, browser policy. Ignore. */
+          });
+        }
+      }
+
+      /* Check every 2s for the first 8s whether video has started */
+      const stallCheck = setInterval(function () {
+        if (revealed || playAttempts > 3) {
+          clearInterval(stallCheck);
+          return;
+        }
+        if (video.readyState < 2) {
+          forcePlay();
+        }
+      }, 2000);
+
+      /* Clear check after 10s no matter what */
+      setTimeout(function () { clearInterval(stallCheck); }, 10000);
+
+      /* ── 5. Initial play attempt ── */
+      const initPlay = video.play();
+      if (initPlay !== undefined) {
+        initPlay.catch(function () {
+          /* Muted autoplay may still be blocked on some browsers */
+        });
+      }
+
+      /* ── 6. Show unmute hint after 2.5s ── */
+      let hintTimer = setTimeout(function () {
+        if (!video.muted) return; /* Already unmuted — don't show */
+        hint.classList.add('visible');
+      }, 2500);
+
+      /* ── 7. Auto-unmute on first interaction ── */
+      let unmuted = false;
+      const EVENTS = ['click', 'scroll', 'touchstart', 'keydown', 'pointerdown'];
+
+      function doUnmute() {
+        if (unmuted) return;
+        unmuted = true;
+
+        /* Remove all listeners immediately */
+        EVENTS.forEach(function (ev) {
+          document.removeEventListener(ev, doUnmute, { passive: true });
+        });
+
+        clearTimeout(hintTimer);
+
+        /* Unmute at comfortable volume */
+        video.muted  = false;
+        video.volume = 0.65;
+
+        /* If video had stalled, restart it */
+        if (video.paused) {
+          video.play().catch(function () {});
+        }
+
+        /* Fade out hint */
+        hint.classList.remove('visible');
+        hint.classList.add('hidden');
+      }
+
+      EVENTS.forEach(function (ev) {
+        document.addEventListener(ev, doUnmute, { passive: true, once: true });
+      });
+
+      /* ── 8. Visibility API: re-play when tab comes back into focus ── */
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && video.paused) {
+          video.play().catch(function () {});
+        }
+      });
+
+    })();
+  </script>
+
+</body>
+</html>
